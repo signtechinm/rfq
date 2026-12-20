@@ -20,18 +20,18 @@ export default async function seedDemoB2bCustomers({ container }: ExecArgs) {
   let linked = 0
   for (const company of eligibleCompanies) {
     const email = company.contact_email!
-    let customer = existingCustomers.find((item) => item.email === email)
-    if (!customer) {
+    let customerId = existingCustomers.find((item) => item.email === email)?.id
+    if (!customerId) {
       const [firstName, ...lastName] = company.name.split(" ")
       const { result } = await createCustomersWorkflow(container).run({ input: {
         customersData: [{ email, first_name: firstName, last_name: lastName.join(" ") || "Buyer", metadata: { demo_company_id: company.id, demo_only: true } }],
       } })
-      customer = result[0]
+      customerId = result[0]?.id
       created++
     }
     const group = groups.find((item) => item.name === groupNameForTier(company.price_tier))
-    if (group) {
-      await linkCustomerGroupsToCustomerWorkflow(container).run({ input: { id: customer.id, add: [group.id], remove: [] } })
+    if (group && customerId) {
+      await linkCustomerGroupsToCustomerWorkflow(container).run({ input: { id: customerId, add: [group.id], remove: [] } })
       linked++
     }
   }

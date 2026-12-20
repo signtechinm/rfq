@@ -2,8 +2,9 @@ import { createStep, createWorkflow, StepResponse, WorkflowResponse } from "@med
 import IntegrationConfigModuleService from "../modules/integration-config/service"
 
 type Input = { id?: string; category: string; provider_name: string; status: string; countries?: string | null; notes?: string | null }
+type CompensationInput = { id: string; before?: Input }
 
-const upsertIntegrationConfigStep = createStep("upsert-integration-config", async (input: Input, { container }) => {
+const upsertIntegrationConfigStep = createStep<Input, unknown, CompensationInput>("upsert-integration-config", async (input, { container }) => {
   const service = container.resolve<IntegrationConfigModuleService>("integration_config")
   if (input.id) {
     const before = await service.retrieveIntegrationConfig(input.id)

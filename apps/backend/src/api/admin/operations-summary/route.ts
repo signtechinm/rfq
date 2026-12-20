@@ -12,7 +12,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
 
   const [{ data: products }, { data: orders }, vendors, companies, plans] = await Promise.all([
     query.graph({ entity: "product", fields: ["id", "status", "metadata"] }),
-    query.graph({ entity: "order", fields: ["id", "status", "fulfillment_status", "payment_status"] }),
+    query.graph({ entity: "order", fields: ["id", "status", "fulfillments.id", "payment_collections.status"] }),
     vendorService.listVendors({}),
     companyService.listCompanies({}),
     planService.listSubscriptionPlans({}),
@@ -27,8 +27,8 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     orders: {
       total: orders.length,
       pending: orders.filter((order) => order.status === "pending").length,
-      unfulfilled: orders.filter((order) => order.fulfillment_status !== "fulfilled").length,
-      awaiting_payment: orders.filter((order) => order.payment_status === "not_paid").length,
+      unfulfilled: orders.filter((order) => !order.fulfillments?.length).length,
+      awaiting_payment: orders.filter((order) => order.payment_collections?.some((collection) => collection?.status === "not_paid")).length,
     },
     vendors: { total: vendors.length, pending: vendors.filter((vendor) => vendor.status === "pending").length },
     companies: { total: companies.length, pending: companies.filter((company) => company.status === "pending").length },
